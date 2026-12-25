@@ -8,7 +8,7 @@ It's a single script note. It needs no backend scripting and never contacts othe
 
 ## Install
 
-1. Download `note-list-pane-1.0.0.zip` from the [latest release](https://github.com/mcinel/trilium-note-list-pane/releases/latest). Don't unzip it.
+1. Download `note-list-pane-1.0.1.zip` from the [latest release](https://github.com/mcinel/trilium-note-list-pane/releases/latest). Don't unzip it.
 2. In Trilium, right-click the note you want to keep the script under, choose **Import into note**, and pick the zip.
 3. Open the imported note, **Note list pane**. With safe import on, Trilium imports scripts switched off, so turn on the switch beside the title. Read the code first if you want to know what you're running.
 4. Press Ctrl+R (Cmd+R on a Mac) to reload Trilium.

@@ -1,4 +1,4 @@
-// Note list pane 1.0.0
+// Note list pane 1.0.1
 // Shows the current folder's notes between the tree and the open note. MIT license, see the project's README.
 //
 // Settings are the fields on this note. Leave a field empty to use the default. No code changes needed.
@@ -51,7 +51,7 @@ const SYSTEM_LABELS = new Set(`
     workspaceTemplate wrapLines yearNote yearPattern
 `.trim().split(/\s+/));
 const LABEL_NAME = /^[\p{L}\p{N}_]+$/u;
-const OWN_PICTURE = /^(?:\.?\/)?(api\/(?:images|attachments)\/[A-Za-z0-9_]+\/.+)$/;
+const OWN_PICTURE = /^(?:\.?\/)?api\/(images|attachments)\/([A-Za-z0-9_]+)\//;
 
 const MONTH_FOLDER = /^\d{4}-\d{2}$/;
 const DOTTED_TITLE = /^(\d{1,2})\.(\d{1,2})\.(\d{4})(?!\d)(?:\s*[-–—:]\s*|\s+|$)/;
@@ -393,6 +393,17 @@ function withUnit(text, unit) {
     return `${amount.toLocaleString(settings.format)} ${unit}`;
 }
 
+/** The address of a picture stored in Trilium. Only the kind and the ID come from the note, never the rest of the link. */
+const pictureUrl = (kind, id) => kind === "images" ? `api/images/${id}/image` : `api/attachments/${id}/image/image`;
+
+function findPicture(doc) {
+    for (const img of doc.querySelectorAll("img")) {
+        const match = img.getAttribute("src")?.match(OWN_PICTURE);
+        if (match) return pictureUrl(match[1], match[2]);
+    }
+    return undefined;
+}
+
 function loadPreview(note) {
     if (!previews.has(note.noteId)) previews.set(note.noteId, readPreview(note).catch(() => ({ text: "", open: 0 })));
     return previews.get(note.noteId);
@@ -400,7 +411,7 @@ function loadPreview(note) {
 
 async function readPreview(note) {
     if (note.isProtected) return { text: "Protected note", open: 0 };
-    if (note.type === "image") return { text: "", open: 0, picture: `api/images/${note.noteId}/${encodeURIComponent(note.title)}` };
+    if (note.type === "image") return { text: "", open: 0, picture: pictureUrl("images", note.noteId) };
     if (note.type !== "text" && note.type !== "code") return { text: "", open: 0 };
     const content = (await note.getBlob())?.content ?? "";
     if (note.type === "code") return { text: content.slice(0, PREVIEW_CHARS), open: 0 };
@@ -412,7 +423,7 @@ async function readPreview(note) {
         text += ` ${el.textContent}`;
         if (text.length > PREVIEW_CHARS) break;
     }
-    const picture = [...doc.querySelectorAll("img")].map((img) => img.getAttribute("src")?.match(OWN_PICTURE)?.[1]).find(Boolean);
+    const picture = findPicture(doc);
     const open = doc.querySelectorAll('.todo-list input[type="checkbox"]:not([checked])').length;
     return { text: text.replace(/\s+/g, " ").trim().slice(0, PREVIEW_CHARS), open, picture };
 }

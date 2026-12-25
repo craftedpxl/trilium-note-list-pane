@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Security: a crafted picture link in a note could make the pane request another address on the same Trilium server. Picture addresses are now rebuilt from the picture's ID alone.
+
 ## 1.0.0
 
 First public version.
