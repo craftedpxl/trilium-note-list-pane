@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- New setting: the date label can win over a date in the title. A title keeps its own date in the list when the label gives a different one.
+
 ## 1.0.1
 
 - Security: a crafted picture link in a note could make the pane request another address on the same Trilium server. Picture addresses are now rebuilt from the picture's ID alone.

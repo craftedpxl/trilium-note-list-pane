@@ -1,4 +1,4 @@
-// Note list pane 1.0.1
+// Note list pane 1.1.0
 // Shows the current folder's notes between the tree and the open note. MIT license, see the project's README.
 //
 // Settings are the fields on this note. Leave a field empty to use the default. No code changes needed.
@@ -140,6 +140,7 @@ function readSettings() {
     try { Intl.getCanonicalLocales(format); } catch { format = navigator.language; }
     return {
         dateLabel: text("paneDateLabel"),
+        dateLabelFirst: on("paneDateLabelFirst"),
         useCreationDate: on("paneUseCreationDate"),
         keepTitleDates: on("paneKeepTitleDates"),
         mergeMonths: on("paneMergeMonths"),
@@ -264,15 +265,17 @@ function splitTitle(title) {
     return { date: `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`, rest: title.slice((iso ?? dotted)[0].length) || title };
 }
 
+/** The date in one of a note's labels, or null if the label is missing or holds something else. */
+function labelDate(note, name) {
+    const value = name && note.getOwnedLabelValue(name);
+    return /^\d{4}-\d{2}-\d{2}/.test(value || "") ? value.slice(0, 10) : null;
+}
+
 /** The date a note gives itself: in its title, in the label chosen in the settings, or as a Trilium day note. */
 function ownDate(note) {
     const inTitle = splitTitle(note.title).date;
-    if (inTitle) return inTitle;
-    for (const name of [settings.dateLabel, "dateNote"]) {
-        const value = name && note.getOwnedLabelValue(name);
-        if (/^\d{4}-\d{2}-\d{2}/.test(value || "")) return value.slice(0, 10);
-    }
-    return null;
+    const inLabel = labelDate(note, settings.dateLabel);
+    return (settings.dateLabelFirst ? inLabel ?? inTitle : inTitle ?? inLabel) ?? labelDate(note, "dateNote");
 }
 
 /** When Trilium created or last changed the note. */
@@ -371,7 +374,12 @@ function shortDate(date) {
     const [y, m, d] = date.split("-").map(Number);
     return settings.day.format(new Date(y, m - 1, d));
 }
-const shortTitle = (note) => settings.keepTitleDates ? note.title : splitTitle(note.title).rest;
+
+/** The title without its date. The date stays if the note's label gives a different one, so neither is hidden. */
+function shortTitle(note) {
+    const { date, rest } = splitTitle(note.title);
+    return settings.keepTitleDates || (date && date !== ownDate(note)) ? note.title : rest;
+}
 
 /** The labels chosen in the settings for a row's left and right side, or null if the note has neither. */
 function rowDetails(note) {

@@ -16,6 +16,7 @@ DATA_FILE = "Note list pane.jsx"
 # name, title of the field, type. These become the fields shown on the note.
 SETTINGS = [
     ("paneDateLabel", "Date label", "text"),
+    ("paneDateLabelFirst", "Date label wins over a date in the title", "boolean"),
     ("paneUseCreationDate", "Use creation date instead of last change", "boolean"),
     ("paneKeepTitleDates", "Keep dates in titles", "boolean"),
     ("paneMergeMonths", "Merge folders named like 2026-12", "boolean"),

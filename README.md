@@ -8,7 +8,7 @@ It's a single script note. It needs no backend scripting and never contacts othe
 
 ## Install
 
-1. Download `note-list-pane-1.0.1.zip` from the [latest release](https://github.com/mcinel/trilium-note-list-pane/releases/latest). Don't unzip it.
+1. Download `note-list-pane-1.1.0.zip` from the [latest release](https://github.com/mcinel/trilium-note-list-pane/releases/latest). Don't unzip it.
 2. In Trilium, right-click the note you want to keep the script under, choose **Import into note**, and pick the zip.
 3. Open the imported note, **Note list pane**. With safe import on, Trilium imports scripts switched off, so turn on the switch beside the title. Read the code first if you want to know what you're running.
 4. Press Ctrl+R (Cmd+R on a Mac) to reload Trilium.
@@ -54,6 +54,7 @@ The settings are fields under **Promoted attributes** on the **Note list pane** 
 | Field | What it does | Default |
 | --- | --- | --- |
 | Date label | The label that holds a note's date as `YYYY-MM-DD`, such as `finished` | none |
+| Date label wins over a date in the title | Uses the date label first. If the title holds a different date, the list shows that title in full | off |
 | Use creation date instead of last change | Used when a note has no date of its own | off |
 | Keep dates in titles | Shows `2026-05-14 - Rain barrel` in full instead of `Rain barrel` | off |
 | Merge folders named like 2026-12 | Lists the notes inside month folders as if they were in the parent folder | off |
@@ -62,7 +63,7 @@ The settings are fields under **Promoted attributes** on the **Note list pane** 
 | Unit for the right detail (label) | A label that holds the unit. A currency code such as `EUR` is shown as money | none |
 | Date and number format | A language tag such as `de-DE` or `en-GB` | the app's |
 
-A note's date comes from its title first (`2026-05-14` or `14.05.2026` at the start), then your date label, then Trilium's day-note label, then the date Trilium saved.
+A note's date comes from its title first (`2026-05-14` or `14.05.2026` at the start), then your date label (or the other way round, with the setting above), then Trilium's day-note label, then the date Trilium saved.
 
 If a note has a row detail, it replaces the preview text. With `author`, `pages` and a unit label set, a list of books looks like this:
 
