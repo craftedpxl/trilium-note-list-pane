@@ -1,6 +1,6 @@
 # Note list pane for Trilium Notes
 
-A pane between the tree and the open note that lists the notes in the current folder, with a preview, a date and a picture for each one.
+A pane between the tree and the open note that lists the notes in the current folder, with a preview, tags, a date, checklist progress and a picture for each one.
 
 ![The pane listing a folder of garden notes](docs/list.png)
 
@@ -8,7 +8,7 @@ It's a single script note. It needs no backend scripting and never contacts othe
 
 ## Install
 
-1. Download `note-list-pane-1.1.1.zip` from the [latest release](https://github.com/craftedpxl/trilium-note-list-pane/releases/latest). Don't unzip it.
+1. Download `note-list-pane-1.2.0.zip` from the [latest release](https://github.com/craftedpxl/trilium-note-list-pane/releases/latest). Don't unzip it.
 2. In Trilium, right-click the note you want to keep the script under, choose **Import into note**, and pick the zip.
 3. Open the imported note, **Note list pane**. With safe import on, Trilium imports scripts switched off, so turn on the switch beside the title. Read the code first if you want to know what you're running.
 4. Press Ctrl+R (Cmd+R on a Mac) to reload Trilium.
@@ -19,11 +19,15 @@ To turn the pane off, use the same switch and reload. To remove it, delete the n
 
 **Browsing.** Open a folder and its notes appear in the pane. Open a note and its folder stays listed. The arrow in the header goes up one folder. Drag the pane's right edge to resize it, or use the double arrow to fold it away. It also folds itself when the window is narrow.
 
-**Sorting and previews.** The sort button sets the order, the number of preview lines and whether pictures show. Each folder remembers its own choice on that device.
+**Sorting and previews.** The sort button sets the order, the number of preview lines, and whether pictures, tags and progress show. Each folder remembers its own choice on that device.
+
+**Tags.** Each row shows the note's plain labels on one line, and `+2` stands for the ones that don't fit. Click a tag to list every note that has it. A tag's colour comes from its name, so it's the same everywhere. In lists where most rows show details, such as author and pages, tags start switched off.
+
+**Checklist progress.** A note with to-do items shows a bar and a count, such as `8/28` for 8 finished tasks out of 28.
 
 **Pinning.** Point at a row and click the pin to keep it at the top. This adds the `#top` label. Notes in Trilium's bookmarks are pinned too.
 
-**Labels.** The tag button lists every plain label with a count. Pick one to see its notes from all folders. Labels that hold a value, and names Trilium uses itself, are left out.
+**Browsing labels.** The tag button lists every plain label with a count. Pick one to see its notes from all folders. Labels that hold a value, and names Trilium uses itself, are left out.
 
 ![The label list](docs/labels.png)
 
@@ -75,7 +79,7 @@ The pane only writes when you ask it to: pinning, adding or removing a label, an
 
 ## Compatibility
 
-Tested on the Trilium 0.108.1 desktop app for Windows, in light and dark themes and in split view. Listing, search, sorting, label browsing and selecting have also been checked in Chrome against a Trilium 0.108.1 server. Moving, labelling and pinning notes from a browser haven't been tested, and neither have macOS, Linux or the mobile layout. The pane's text is in English only.
+Tested on the Trilium 0.108.1 desktop app for Windows, in light and dark themes and in split view. Listing, tags, checklist progress, search, sorting, label browsing and selecting have also been checked in Chrome against a Trilium 0.108.1 server. Moving, labelling and pinning notes from a browser haven't been tested, and neither have macOS, Linux or the mobile layout. The pane's text is in English only.
 
 It depends on parts of Trilium that aren't a fixed interface, such as the page layout and the move dialog, so a Trilium update can break it. If that happens, turn the pane off with its switch.
 

@@ -1,4 +1,4 @@
-// Note list pane 1.1.1
+// Note list pane 1.2.0
 // Shows the current folder's notes between the tree and the open note. MIT license, see the project's README.
 //
 // Settings are the fields on this note. Leave a field empty to use the default. No code changes needed.
@@ -22,7 +22,8 @@ const MAX_WIDTH = 520;
 const STRIP_WIDTH = 30;
 const ROOM_FOR_NOTE = 380; // below this, the pane folds itself away
 const PREVIEW_CHARS = 500;
-const DEFAULT_VIEW = { sort: "date", lines: 2, pictures: true };
+const DEFAULT_VIEW = { sort: "date", lines: 2, pictures: true, progress: true }; // tags: on unless most rows show details
+const NO_PREVIEW = { text: "", done: 0, tasks: 0 };
 
 // Trilium's own label names. They change how Trilium behaves, so they are not listed as tags and cannot be added here.
 const SYSTEM_LABELS = new Set(`
@@ -72,7 +73,7 @@ const CSS = `
 .nlp a.nlp-row { display: flex; gap: 8px; padding: 7px 8px; border-radius: 8px; color: inherit; text-decoration: none; }
 .nlp a.nlp-row:hover { background: var(--hover-item-background-color, rgba(128,128,128,.12)); }
 .nlp a.nlp-row.active { background: rgba(128,128,128,.25); }
-.nlp a.nlp-row.active :is(.nlp-text, .nlp-date, .nlp-place, .nlp-details span) { color: color-mix(in srgb, var(--main-text-color) 88%, transparent); }
+.nlp a.nlp-row.active :is(.nlp-text, .nlp-date, .nlp-place, .nlp-more, .nlp-details span) { color: color-mix(in srgb, var(--main-text-color) 88%, transparent); }
 .nlp a.nlp-row:focus-visible { outline: 2px solid var(--main-text-color); outline-offset: -2px; }
 .nlp-body { flex: 1; min-width: 0; }
 .nlp-picture { flex: none; width: 54px; height: 54px; object-fit: cover; border-radius: 6px; align-self: center; background: rgba(128,128,128,.15); }
@@ -87,8 +88,19 @@ const CSS = `
 .nlp-details { display: flex; justify-content: space-between; gap: 8px; font-size: .85em; margin-top: 2px; }
 .nlp-details span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-text-color); }
 .nlp-details b { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
-.nlp-date { font-size: .78em; margin-top: 3px; color: var(--muted-text-color); }
-.nlp-tasks { margin-inline-start: 8px; }
+.nlp-date { display: flex; align-items: center; font-size: .78em; margin-top: 3px; color: var(--muted-text-color); }
+.nlp-progress { display: inline-flex; align-items: center; gap: 5px; }
+.nlp-progress::after { content: "•"; margin-inline-end: 5px; }
+.nlp-progress .bx { font-size: 1.2em; }
+.nlp-meter { width: 48px; height: 5px; border-radius: 3px; overflow: hidden; background: rgba(128,128,128,.35); }
+.nlp-meter span { display: block; height: 100%; border-radius: 3px; background: currentColor; }
+.nlp-tags { display: flex; align-items: center; gap: 5px; margin-top: 5px; font-size: .75em; line-height: 1.3; }
+.nlp-tags-line { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; height: calc(1.3em + 6px); overflow: hidden; }
+.nlp-tag { --tag: oklch(.72 .16 var(--nlp-hue)); box-sizing: border-box; max-width: 100%; height: calc(1.3em + 6px); padding: 2px 8px; border-radius: 99px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    border: 1px solid color-mix(in srgb, var(--tag) 45%, transparent); background: color-mix(in srgb, var(--tag) 13%, transparent); color: color-mix(in srgb, var(--tag) 35%, var(--main-text-color)); }
+.nlp-row.active .nlp-tag { background: none; }
+.nlp-row:not([role]) .nlp-tag:hover { border-color: var(--tag); }
+.nlp-more { flex: none; color: var(--muted-text-color); }
 .nlp .nlp-pin { position: absolute; top: 4px; inset-inline-end: 4px; padding: 4px; font-size: .95em; line-height: 1; color: var(--muted-text-color); }
 .nlp button.nlp-pin { opacity: 0; background: var(--main-background-color); }
 .nlp-item:hover button.nlp-pin, .nlp button.nlp-pin:focus-visible, .nlp button.nlp-pin.on { opacity: 1; }
@@ -414,16 +426,16 @@ function findPicture(doc) {
 }
 
 function loadPreview(note) {
-    if (!previews.has(note.noteId)) previews.set(note.noteId, readPreview(note).catch(() => ({ text: "", open: 0 })));
+    if (!previews.has(note.noteId)) previews.set(note.noteId, readPreview(note).catch(() => NO_PREVIEW));
     return previews.get(note.noteId);
 }
 
 async function readPreview(note) {
-    if (note.isProtected) return { text: "Protected note", open: 0 };
-    if (note.type === "image") return { text: "", open: 0, picture: pictureUrl("images", note.noteId) };
-    if (note.type !== "text" && note.type !== "code") return { text: "", open: 0 };
+    if (note.isProtected) return { ...NO_PREVIEW, text: "Protected note" };
+    if (note.type === "image") return { ...NO_PREVIEW, picture: pictureUrl("images", note.noteId) };
+    if (note.type !== "text" && note.type !== "code") return NO_PREVIEW;
     const content = (await note.getBlob())?.content ?? "";
-    if (note.type === "code") return { text: content.slice(0, PREVIEW_CHARS), open: 0 };
+    if (note.type === "code") return { ...NO_PREVIEW, text: content.slice(0, PREVIEW_CHARS) };
     const doc = new DOMParser().parseFromString(content, "text/html"); // inert: nothing in it runs or loads
     doc.querySelectorAll("script, style").forEach((el) => el.remove());
     let text = "";
@@ -433,14 +445,61 @@ async function readPreview(note) {
         if (text.length > PREVIEW_CHARS) break;
     }
     const picture = findPicture(doc);
-    const open = doc.querySelectorAll('.todo-list input[type="checkbox"]:not([checked])').length;
-    return { text: text.replace(/\s+/g, " ").trim().slice(0, PREVIEW_CHARS), open, picture };
+    const boxes = [...doc.querySelectorAll('.todo-list input[type="checkbox"]')];
+    const done = boxes.filter((box) => box.hasAttribute("checked")).length;
+    return { text: text.replace(/\s+/g, " ").trim().slice(0, PREVIEW_CHARS), done, tasks: boxes.length, picture };
 }
 
-function Row({ row, active, version, view, tabbable, onPin, picked, onPick }) {
+/** A tag's colour comes from its name, so it is the same everywhere. */
+function tagHue(name) {
+    let hash = 2166136261;
+    for (const char of name) hash = Math.imul(hash ^ char.codePointAt(0), 16777619);
+    return ((hash >>> 0) % 24) * 15;
+}
+
+/** One line of tags. The ones that don't fit are cut off by the line's height and counted after it. */
+function Tags({ names, onOpen }) {
+    const line = useRef();
+    const [cut, setCut] = useState(0);
+    useEffect(() => {
+        const el = line.current;
+        const count = () => setCut([...el.children].filter((tag) => tag.offsetTop >= el.offsetTop + el.offsetHeight).length);
+        const watcher = new ResizeObserver(count);
+        watcher.observe(el);
+        count();
+        return () => watcher.disconnect();
+    }, [names.join(" ")]);
+    // Not buttons, because they sit inside the row's link. "Browse labels" does the same from the keyboard.
+    const open = (name) => onOpen && ((e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        e.stopPropagation();
+        onOpen(name);
+    });
+    return (
+        <div className="nlp-tags">
+            <div className="nlp-tags-line" ref={line}>
+                {names.map((name) => <span key={name} className="nlp-tag" style={{ "--nlp-hue": tagHue(name) }} title={onOpen && `Show notes tagged ${name}`} onClick={open(name)}>{name}</span>)}
+            </div>
+            {cut > 0 && <span className="nlp-more" title={names.slice(-cut).join(", ")}>+{cut}</span>}
+        </div>
+    );
+}
+
+function Progress({ done, tasks }) {
+    return (
+        <span className="nlp-progress" role="img" aria-label={`${done} of ${tasks} tasks done`}>
+            <span className={`bx ${done === tasks ? "bxs-checkbox-checked" : "bx-checkbox-checked"}`} />
+            <span className="nlp-meter"><span style={{ width: `${100 * done / tasks}%` }} /></span>
+            {done}/{tasks}
+        </span>
+    );
+}
+
+function Row({ row, active, version, view, tags, label, tabbable, onPin, picked, onPick, onTag }) {
     const ref = useRef();
     const [seen, setSeen] = useState(false);
-    const [info, setInfo] = useState({ text: "", open: 0 });
+    const [info, setInfo] = useState(NO_PREVIEW);
     const [broken, setBroken] = useState(null);
     const { note } = row;
 
@@ -460,6 +519,7 @@ function Row({ row, active, version, view, tabbable, onPin, picked, onPick }) {
     const color = note.getOwnedLabelValue("color");
     const count = row.isFolder ? note.getChildNoteIds().length : 0;
     const details = rowDetails(note);
+    const names = tags ? [...new Set(plainLabels(note))].filter((name) => name !== label) : [];
     const ownPin = note.getOwnedLabel("top");
     const fixedPin = row.pinned && !(ownPin && note.isLabelTruthy("top"));
     const picture = view.pictures && info.picture && info.picture !== broken ? info.picture : null;
@@ -474,9 +534,10 @@ function Row({ row, active, version, view, tabbable, onPin, picked, onPick }) {
                     <div className="nlp-title">{choosing && <span className={`nlp-tick bx ${picked ? "bxs-checkbox-checked" : "bx-checkbox"}`} />} <span className={`tn-icon ${note.getIcon()}`} style={color ? { color } : undefined} /> {shortTitle(note)}</div>
                     {details && <div className="nlp-details"><span>{details.left}</span>{details.right && <b>{details.right}</b>}</div>}
                     {!details && view.lines > 0 && info.text && <div className="nlp-text">{info.text}</div>}
+                    {names.length > 0 && (seen ? <Tags names={names} onOpen={choosing ? undefined : onTag} /> : <div className="nlp-tags"><div className="nlp-tags-line" /></div>)}
                     <div className="nlp-date">
+                        {view.progress && info.tasks > 0 && <Progress done={info.done} tasks={info.tasks} />}
                         {row.isFolder ? `${count} ${count === 1 ? "note" : "notes"}` : shortDate(row.date)}
-                        {info.open > 0 && <span className="nlp-tasks"><span className="bx bx-checkbox" /> {info.open} open</span>}
                     </div>
                     {row.place && <div className="nlp-place">{row.place}</div>}
                 </div>
@@ -491,7 +552,7 @@ function Row({ row, active, version, view, tabbable, onPin, picked, onPick }) {
     );
 }
 
-function ViewMenu({ view, onChange, onClose }) {
+function ViewMenu({ view, tags, onChange, onClose }) {
     const ref = useRef();
     useEffect(() => {
         ref.current.querySelector("input:checked")?.focus();
@@ -512,7 +573,11 @@ function ViewMenu({ view, onChange, onClose }) {
                     {[0, 1, 2, 3, 4, 5].map((n) => <option key={n} value={String(n)}>{n === 0 ? "None" : n}</option>)}
                 </select>
             </label>
-            <label style={{ marginTop: "8px" }}><input type="checkbox" checked={view.pictures} onChange={(e) => onChange({ ...view, pictures: e.currentTarget.checked })} /> Show pictures</label>
+            <div style={{ marginTop: "8px" }}>
+                {[["pictures", "Show pictures", view.pictures], ["tags", "Show tags", tags], ["progress", "Show progress", view.progress]].map(([key, name, on]) => (
+                    <label key={key}><input type="checkbox" checked={on} onChange={(e) => onChange({ ...view, [key]: e.currentTarget.checked })} /> {name}</label>
+                ))}
+            </div>
         </div>
     );
 }
@@ -705,6 +770,9 @@ function NoteListPane() {
     const shown = data ? (filter ? data.rows.filter(filter) : data.rows) : [];
     const groups = data ? groupRows(shown, data.sort) : [];
     const ordered = groups.flatMap((g) => g.rows.map((r) => r.note.noteId));
+    // Rows that already show details, such as store and price, get no tags until they are switched on
+    const detailed = data?.rows.filter((r) => rowDetails(r.note)).length ?? 0;
+    const tags = view.tags ?? detailed * 2 <= (data?.rows.length ?? 0);
     const tabStop = ordered.includes(note?.noteId) ? note.noteId : ordered[0];
 
     // Only notes that are still in this list count as selected
@@ -823,7 +891,7 @@ function NoteListPane() {
                         {!labels && <button className="nlp-icon nlp-menu-button bx bx-sort-down" title="Sorting and preview" aria-label="Sorting and preview" aria-expanded={menu} onClick={() => setMenu(!menu)} />}
                         <button className="nlp-icon bx bx-chevrons-left" title="Hide note list" aria-label="Hide note list" onClick={hide} />
                     </div>
-                    {menu && <ViewMenu view={view} onChange={changeView} onClose={(back) => { setMenu(false); if (back) root.current.querySelector(".nlp-menu-button")?.focus(); }} />}
+                    {menu && <ViewMenu view={view} tags={tags} onChange={changeView} onClose={(back) => { setMenu(false); if (back) root.current.querySelector(".nlp-menu-button")?.focus(); }} />}
                     <div className="nlp-search">
                         <input ref={search} type="text" value={query} placeholder={labels ? "Search labels" : "Search this list"} aria-label="Search this list" spellcheck={false}
                             title={labels ? undefined : 'Words match titles. Also: #label=value, @2026-12, @last7d, -word'}
@@ -839,7 +907,7 @@ function NoteListPane() {
                         {!busy && groups.map((g) => (
                             <div key={g.name}>
                                 <div className="nlp-group">{g.name}</div>
-                                {g.rows.map((r) => <Row key={r.note.noteId} row={r} version={version} view={view} onPin={pin}
+                                {g.rows.map((r) => <Row key={r.note.noteId} row={r} version={version} view={view} tags={tags} label={data.label} onPin={pin} onTag={openLabels}
                                     picked={picks ? picks.has(r.note.noteId) : null} onPick={pick}
                                     active={r.note.noteId === note?.noteId} tabbable={r.note.noteId === tabStop} />)}
                             </div>

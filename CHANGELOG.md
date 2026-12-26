@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Tags: each row shows the note's plain labels in colour. Click one to list every note that has it.
+- Checklist progress: a bar and a count such as `8/28` replace the number of open tasks.
+- The sorting menu can switch tags and progress on or off for each folder. Tags start off in lists where most rows show details.
+
 ## 1.1.1
 
 - The open note's row is readable in Trilium's dark theme, where it was light grey text on mid grey. Its preview text is also stronger in light themes.
