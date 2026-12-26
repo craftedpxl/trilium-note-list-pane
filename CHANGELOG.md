@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+
+- New setting: show each folder's note count in Trilium's tree. It's off by default. If you update by replacing the code, the setting's checkbox won't appear, so add the label `#paneTreeCounts=true` to the **Note list pane** note instead.
+
 ## 1.2.0
 
 - Tags: each row shows the note's plain labels in colour. Click one to list every note that has it.

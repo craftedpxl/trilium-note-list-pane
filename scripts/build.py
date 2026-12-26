@@ -20,6 +20,7 @@ SETTINGS = [
     ("paneUseCreationDate", "Use creation date instead of last change", "boolean"),
     ("paneKeepTitleDates", "Keep dates in titles", "boolean"),
     ("paneMergeMonths", "Merge folders named like 2026-12", "boolean"),
+    ("paneTreeCounts", "Show note counts in the tree", "boolean"),
     ("paneRowLeft", "Row detail left (label)", "text"),
     ("paneRowRight", "Row detail right (label)", "text"),
     ("paneRowUnit", "Unit for the right detail (label)", "text"),

@@ -1,4 +1,4 @@
-// Note list pane 1.2.0
+// Note list pane 1.3.0
 // Shows the current folder's notes between the tree and the open note. MIT license, see the project's README.
 //
 // Settings are the fields on this note. Leave a field empty to use the default. No code changes needed.
@@ -23,6 +23,7 @@ const STRIP_WIDTH = 30;
 const ROOM_FOR_NOTE = 380; // below this, the pane folds itself away
 const PREVIEW_CHARS = 500;
 const DEFAULT_VIEW = { sort: "date", lines: 2, pictures: true, progress: true }; // tags: on unless most rows show details
+const TREE_COUNT = "data-nlp-count";
 const NO_PREVIEW = { text: "", done: 0, tasks: 0 };
 
 // Trilium's own label names. They change how Trilium behaves, so they are not listed as tags and cannot be added here.
@@ -129,6 +130,7 @@ const CSS = `
 .nlp-grip { position: absolute; inset: 0 0 0 auto; width: 6px; cursor: col-resize; touch-action: none; }
 .nlp-grip:hover, .nlp-grip.dragging { background: var(--main-border-color); }
 .nlp.strip { align-items: center; padding-top: 8px; }
+.fancytree-node[data-nlp-count]::after { content: attr(data-nlp-count); flex: none; margin-inline: 6px; opacity: .8; font-size: .8em; font-weight: 400; font-variant-numeric: tabular-nums; }
 body.zen .nlp { display: none; }
 body.zen #center-pane { padding-left: 0 !important; }
 @media print { .nlp { display: none; } #center-pane { padding-left: 0 !important; } }
@@ -157,6 +159,7 @@ function readSettings() {
         useCreationDate: on("paneUseCreationDate"),
         keepTitleDates: on("paneKeepTitleDates"),
         mergeMonths: on("paneMergeMonths"),
+        treeCounts: on("paneTreeCounts"),
         rowLeft: text("paneRowLeft"),
         rowRight: text("paneRowRight"),
         rowUnit: text("paneRowUnit"),
@@ -297,21 +300,57 @@ function savedDate(note, field) {
     return modified.get(note.noteId).then((m) => (m[field] ?? "").slice(0, 10));
 }
 
+/** The notes a folder lists, each once. With merged months, the notes inside month folders take the folders' place. */
+async function notesIn(folder) {
+    const found = new Map();
+    const add = (note, month) => { if (!found.has(note.noteId)) found.set(note.noteId, { note, month }); };
+    for (const child of await visibleChildren(folder)) {
+        if (!isMonth(child)) { add(child); continue; }
+        for (const inner of await visibleChildren(child)) add(inner, child);
+    }
+    return [...found.values()];
+}
+
+/**
+ * Shows each folder's note count in Trilium's tree and keeps it up to date until the returned function is called.
+ * The number is an attribute drawn by the style sheet, so nothing is added inside the tree's own elements.
+ */
+function countTree() {
+    const pane = document.querySelector("#left-pane");
+    if (!pane) return undefined;
+    const counts = new Map();
+    const count = async (id) => {
+        const note = await getNote(id);
+        // Saved searches would run, and Trilium already shows a number on hidden subtrees
+        if (!note?.hasChildren() || note.type === "search" || note.isLabelTruthy("subtreeHidden")) return 0;
+        return (await notesIn(note)).length;
+    };
+    let stopped = false;
+    let frame;
+    const update = () => {
+        for (const el of pane.querySelectorAll(".fancytree-node")) {
+            const id = el.closest("li")?.ftnode?.data?.noteId;
+            if (!id || id.startsWith("_")) continue;
+            if (!counts.has(id)) counts.set(id, count(id).catch(() => 0));
+            counts.get(id).then((n) => {
+                if (stopped) return;
+                if (n) el.setAttribute(TREE_COUNT, n);
+                else el.removeAttribute(TREE_COUNT);
+            });
+        }
+    };
+    const watcher = new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); });
+    watcher.observe(pane, { childList: true, subtree: true });
+    update();
+    return () => { stopped = true; cancelAnimationFrame(frame); watcher.disconnect(); };
+}
+
+const clearTree = () => document.querySelectorAll(`[${TREE_COUNT}]`).forEach((el) => el.removeAttribute(TREE_COUNT));
+
 async function loadRows(folderPath, sort) {
     const folder = await getNote(folderPath[folderPath.length - 1]);
     if (!folder) return null;
-    const found = [];
-    const seen = new Set();
-    const add = (note, path) => {
-        if (seen.has(note.noteId)) return;
-        seen.add(note.noteId);
-        found.push({ note, path: [...path, note.noteId].join("/") });
-    };
-    for (const child of await visibleChildren(folder)) {
-        if (!isMonth(child)) { add(child, folderPath); continue; }
-        for (const inner of await visibleChildren(child)) add(inner, [...folderPath, child.noteId]);
-    }
-
+    const found = (await notesIn(folder)).map(({ note, month }) => ({ note, path: [...folderPath, ...(month ? [month.noteId] : []), note.noteId].join("/") }));
     return { key: folder.noteId, folder, folderPath, rows: await addDetails(found, sort), sort };
 }
 
@@ -713,6 +752,13 @@ function NoteListPane() {
         timer.current = setTimeout(() => setVersion((v) => v + 1), 400);
     });
     useEffect(() => () => clearTimeout(timer.current), []);
+
+    useEffect(() => {
+        settings = readSettings();
+        if (settings.treeCounts) return countTree();
+        clearTree();
+    }, [version]);
+    useEffect(() => clearTree, []);
 
     const strip = hidden || (narrow && !forced);
     const center = () => root.current?.closest("#center-pane");

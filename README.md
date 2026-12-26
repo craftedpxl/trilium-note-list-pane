@@ -8,7 +8,7 @@ It's a single script note. It needs no backend scripting and never contacts othe
 
 ## Install
 
-1. Download `note-list-pane-1.2.0.zip` from the [latest release](https://github.com/craftedpxl/trilium-note-list-pane/releases/latest). Don't unzip it.
+1. Download `note-list-pane-1.3.0.zip` from the [latest release](https://github.com/craftedpxl/trilium-note-list-pane/releases/latest). Don't unzip it.
 2. In Trilium, right-click the note you want to keep the script under, choose **Import into note**, and pick the zip.
 3. Open the imported note, **Note list pane**. With safe import on, Trilium imports scripts switched off, so turn on the switch beside the title. Read the code first if you want to know what you're running.
 4. Press Ctrl+R (Cmd+R on a Mac) to reload Trilium.
@@ -62,6 +62,7 @@ The settings are fields under **Promoted attributes** on the **Note list pane** 
 | Use creation date instead of last change | Used when a note has no date of its own | off |
 | Keep dates in titles | Shows `2026-05-14 - Rain barrel` in full instead of `Rain barrel` | off |
 | Merge folders named like 2026-12 | Lists the notes inside month folders as if they were in the parent folder | off |
+| Show note counts in the tree | Puts a number beside each folder in Trilium's tree: the notes directly inside it, the same as at the top of the pane | off |
 | Row detail left (label) | A label to show in each row, such as `author` | none |
 | Row detail right (label) | A second label, on the right, such as `pages` | none |
 | Unit for the right detail (label) | A label that holds the unit. A currency code such as `EUR` is shown as money | none |
@@ -79,7 +80,9 @@ The pane only writes when you ask it to: pinning, adding or removing a label, an
 
 ## Compatibility
 
-Tested on the Trilium 0.108.1 desktop app for Windows, in light and dark themes and in split view. Listing, tags, checklist progress, search, sorting, label browsing and selecting have also been checked in Chrome against a Trilium 0.108.1 server. Moving, labelling and pinning notes from a browser haven't been tested, and neither have macOS, Linux or the mobile layout. The pane's text is in English only.
+Tested on the Trilium 0.108.1 desktop app for Windows, in light and dark themes and in split view. Listing, tags, checklist progress, note counts, search, sorting, label browsing and selecting have also been checked in Chrome against a Trilium 0.108.1 server. Moving, labelling and pinning notes from a browser haven't been tested, and neither have macOS, Linux or the mobile layout. The pane's text is in English only.
+
+The note counts read Trilium's tree directly, because Trilium has no official way for a script to add to it. A Trilium update could make the counts disappear until this add-on is updated. The rest of the pane doesn't depend on them.
 
 It depends on parts of Trilium that aren't a fixed interface, such as the page layout and the move dialog, so a Trilium update can break it. If that happens, turn the pane off with its switch.
 
