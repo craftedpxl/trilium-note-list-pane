@@ -8,7 +8,7 @@ It's a single script note. It needs no backend scripting and never contacts othe
 
 ## Install
 
-1. Download `note-list-pane-1.1.0.zip` from the [latest release](https://github.com/craftedpxl/trilium-note-list-pane/releases/latest). Don't unzip it.
+1. Download `note-list-pane-1.1.1.zip` from the [latest release](https://github.com/craftedpxl/trilium-note-list-pane/releases/latest). Don't unzip it.
 2. In Trilium, right-click the note you want to keep the script under, choose **Import into note**, and pick the zip.
 3. Open the imported note, **Note list pane**. With safe import on, Trilium imports scripts switched off, so turn on the switch beside the title. Read the code first if you want to know what you're running.
 4. Press Ctrl+R (Cmd+R on a Mac) to reload Trilium.
@@ -75,7 +75,7 @@ The pane only writes when you ask it to: pinning, adding or removing a label, an
 
 ## Compatibility
 
-Tested on the Trilium 0.108.1 desktop app for Windows, in light and dark themes and in split view. It hasn't been tested in a browser, on macOS or Linux, or in the mobile layout. The pane's text is in English only.
+Tested on the Trilium 0.108.1 desktop app for Windows, in light and dark themes and in split view. Listing, search, sorting, label browsing and selecting have also been checked in Chrome against a Trilium 0.108.1 server. Moving, labelling and pinning notes from a browser haven't been tested, and neither have macOS, Linux or the mobile layout. The pane's text is in English only.
 
 It depends on parts of Trilium that aren't a fixed interface, such as the page layout and the move dialog, so a Trilium update can break it. If that happens, turn the pane off with its switch.
 

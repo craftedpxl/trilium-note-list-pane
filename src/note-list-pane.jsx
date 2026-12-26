@@ -1,4 +1,4 @@
-// Note list pane 1.1.0
+// Note list pane 1.1.1
 // Shows the current folder's notes between the tree and the open note. MIT license, see the project's README.
 //
 // Settings are the fields on this note. Leave a field empty to use the default. No code changes needed.
@@ -71,7 +71,8 @@ const CSS = `
 .nlp-item { position: relative; margin-bottom: 2px; }
 .nlp a.nlp-row { display: flex; gap: 8px; padding: 7px 8px; border-radius: 8px; color: inherit; text-decoration: none; }
 .nlp a.nlp-row:hover { background: var(--hover-item-background-color, rgba(128,128,128,.12)); }
-.nlp a.nlp-row.active { background: var(--active-item-background-color, rgba(128,128,128,.25)); color: var(--active-item-text-color, inherit); }
+.nlp a.nlp-row.active { background: rgba(128,128,128,.25); }
+.nlp a.nlp-row.active :is(.nlp-text, .nlp-date, .nlp-place, .nlp-details span) { color: color-mix(in srgb, var(--main-text-color) 88%, transparent); }
 .nlp a.nlp-row:focus-visible { outline: 2px solid var(--main-text-color); outline-offset: -2px; }
 .nlp-body { flex: 1; min-width: 0; }
 .nlp-picture { flex: none; width: 54px; height: 54px; object-fit: cover; border-radius: 6px; align-self: center; background: rgba(128,128,128,.15); }
@@ -96,13 +97,13 @@ const CSS = `
 .nlp-item.has-pin:not(.has-picture) .nlp-title { padding-inline-end: 20px; }
 .nlp-search { flex: none; position: relative; padding: 0 8px 6px; }
 .nlp-search input { width: 100%; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--main-border-color); background: var(--input-background-color, transparent); color: var(--main-text-color); font-size: .88em; }
-.nlp-menu { position: absolute; z-index: 5; top: 38px; inset-inline-end: 8px; width: 184px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--main-border-color); background: var(--menu-background-color, var(--main-background-color)); color: var(--menu-text-color, var(--main-text-color)); font-size: .88em; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+.nlp-menu { position: absolute; z-index: 5; top: 38px; inset-inline-end: 8px; width: 184px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--main-border-color); background: var(--menu-background-color-no-backdrop, var(--menu-background-color, var(--main-background-color))); color: var(--menu-text-color, var(--main-text-color)); font-size: .88em; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
 .nlp-menu fieldset { border: 0; padding: 0; margin: 0 0 10px; }
 .nlp-menu legend { font-size: .92em; float: none; margin: 0 0 4px; padding: 0; color: var(--muted-text-color); }
 .nlp-menu label { display: flex; align-items: center; gap: 8px; padding: 3px 0; margin: 0; }
 .nlp-menu select { width: 100%; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--main-border-color); background: var(--main-background-color); color: var(--main-text-color); }
 .nlp-search { display: flex; gap: 4px; align-items: center; }
-.nlp button.nlp-icon.on { color: var(--main-text-color); background: var(--active-item-background-color, rgba(128,128,128,.25)); }
+.nlp button.nlp-icon.on { color: var(--main-text-color); background: rgba(128,128,128,.25); }
 .nlp a.nlp-row.picked { box-shadow: inset 0 0 0 1px var(--main-text-color); }
 .nlp-tick { font-size: 1.1em; vertical-align: -1px; }
 .nlp-bar { flex: none; border-top: 1px solid var(--main-border-color); padding: 8px 10px; font-size: .88em; }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- The open note's row is readable in Trilium's dark theme, where it was light grey text on mid grey. Its preview text is also stronger in light themes.
+- The sorting menu has a solid background, so the list no longer shows through it.
+
 ## 1.1.0
 
 - New setting: the date label can win over a date in the title. A title keeps its own date in the list when the label gives a different one.
